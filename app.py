@@ -1,15 +1,12 @@
 from functools import wraps
-import re
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from flask import Flask, request, Response, session, render_template, url_for, jsonify, abort, send_file
+from flask import Flask, request, Response, session, render_template, url_for, jsonify, abort
 from dotenv import load_dotenv
-import sqlite3
 import datetime
 import queue
 import uuid
 import os
-from werkzeug.utils import secure_filename
 
 ph = PasswordHasher()
 requests_store = []
@@ -28,64 +25,6 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 UPLOAD_DIR = os.path.join(DATA_DIR, 'uploads')
 DB_PATH = os.path.join(DATA_DIR, 'writeups.db')
 
-
-def get_db_connection():
-    os.makedirs(DATA_DIR, exist_ok=True)
-    cur = sqlite3.connect(DB_PATH)
-    cur.row_factory = sqlite3.Row
-    return cur
-
-
-def init_db():
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-    cur = get_db_connection()
-    cur.execute('''
-        CREATE TABLE IF NOT EXISTS writeups (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            summary TEXT,
-            cover_image TEXT,
-            pdf_file TEXT,
-            pdf_original_name TEXT,
-            created_at TEXT DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-
-    info = cur.execute('PRAGMA table_info(writeups)').fetchall()
-    columns = [row[1] for row in info]
-
-    if 'pdf_file' not in columns:
-        cur.execute('ALTER TABLE writeups ADD COLUMN pdf_file TEXT')
-    if 'pdf_original_name' not in columns:
-        cur.execute('ALTER TABLE writeups ADD COLUMN pdf_original_name TEXT')
-
-    legacy_columns = {'slug', 'content'}
-    if legacy_columns.intersection(columns):
-        cur.execute('ALTER TABLE writeups RENAME TO writeups_old')
-        cur.execute('''
-            CREATE TABLE writeups (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                summary TEXT,
-                cover_image TEXT,
-                pdf_file TEXT,
-                pdf_original_name TEXT,
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP
-            )
-        ''')
-        cur.execute('''
-            INSERT INTO writeups (id, title, summary, cover_image, pdf_file, pdf_original_name, created_at)
-            SELECT id, title, summary, cover_image, pdf_file, pdf_original_name, created_at
-            FROM writeups_old
-        ''')
-        cur.execute('DROP TABLE writeups_old')
-
-    cur.execute('DELETE FROM writeups')
-    cur.commit()
-    cur.close()
-
-init_db()
-
 def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -95,6 +34,12 @@ def admin_required(f):
             abort(403)
         return render_template('no-permission.html', alert='Login required to access this feature.', redirect='/login')
     return decorated_function
+
+@app.context_processor
+def inject_login():
+    return {
+        'login': 'is_admin' in session
+    }
 
 @app.errorhandler(403)
 def error_403(error):
@@ -130,8 +75,8 @@ def requestbin():
     return render_template('requestbin.html')
 
 
-@app.route('/q', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
-@app.route('/q/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+@app.route('/req', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+@app.route('/req/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 def catch_request(subpath=None):
     headers_str = "\n".join([f"{k}: {v}" for k, v in request.headers.items()])
     body_str = request.get_data(as_text=True) or ""
@@ -185,31 +130,14 @@ def stream():
             yield q.get()
     return Response(event_stream(), mimetype="text/event-stream")
 
+@app.route('/redirector', methods=['GET'])
+@admin_required
+def redirector():
+    return render_template('redirector.html')
+
 @app.route('/about', methods=['GET'])
 def about():
     return render_template('about.html')
-
-@app.route('/writeups', methods=['GET'])
-def writeups():
-    cur = get_db_connection()
-    writeups = cur.execute(
-        'SELECT * FROM writeups ORDER BY created_at DESC'
-    ).fetchall()
-    cur.close()
-    return render_template('writeups.html', writeups=writeups)
-
-
-@app.route('/writeup/<int:writeup_id>', methods=['GET'])
-def writeup(writeup_id):
-    return render_template('writeup.html')
-
-
-@app.route('/writeup/upload', methods=['GET', 'POST'])
-@admin_required
-def writeup_upload():
-    if request.method == "POST":
-        return jsonify({'status': 'success'})
-    return render_template('writeup_upload.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -226,10 +154,14 @@ def login():
             return render_template('login.html', error='Wrong password')
         except Exception as e:
             return render_template('login.html', error='An error occurred while verifying the password ({e})'.format(e=e))
-    else:
-        if session.get('is_admin'):
-            return render_template('login.html', alert='You already have permission', redirect=url_for('index'))
-        return render_template('login.html')
+    if session.get('is_admin'):
+        return render_template('login.html', alert='You already have permission', redirect=url_for('index'))
+    return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+    session.pop('is_admin', None)
+    return render_template('login.html', alert='Logout complete', redirect=url_for('index'))
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=port, threaded=True)

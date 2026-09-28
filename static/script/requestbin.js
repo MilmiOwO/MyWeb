@@ -1,4 +1,5 @@
 let eventSource = null;
+const readRequestIds = new Set(JSON.parse(localStorage.getItem('requestbinReadRequestIds') || '[]'));
 
 async function loadRequests() {
     const listContainer = document.getElementById('requestList');
@@ -21,7 +22,12 @@ async function loadRequests() {
         requests.forEach(req => {
             const itemDiv = document.createElement('div');
             itemDiv.className = 'bin-request-item';
-            itemDiv.onclick = () => showRequestDetails(req);
+            itemDiv.onclick = () => {
+                readRequestIds.add(req.id);
+                localStorage.setItem('requestbinReadRequestIds', JSON.stringify([...readRequestIds]));
+                nameSpan.classList.add('read');
+                showRequestDetails(req);
+            };
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
@@ -45,6 +51,9 @@ async function loadRequests() {
             const timeStr = req.timestamp ? req.timestamp.substring(11) : '';
             const nameSpan = document.createElement('span');
             nameSpan.className = 'request-name';
+            if (readRequestIds.has(req.id)) {
+                nameSpan.classList.add('read');
+            }
             nameSpan.textContent = `${req.method} (${timeStr})`;
 
             itemDiv.appendChild(checkbox);

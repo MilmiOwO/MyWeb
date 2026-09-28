@@ -1,7 +1,11 @@
 <nav class="navbar">
     <a class="navbar-title" href="/">MILMI</a>
     <a class="navbar-element" href="/requestbin">Request bin</a>
-    <a class="navbar-element" href="/about">About</a>
-    <a class="navbar-element" href="/writeups">Writeups</a>
-    <a class="navbar-element" href="/login">Login</a>
+
+    <a class="navbar-element" href="/redirector">Redirector</a>
+    {% if login %}
+        <a class="navbar-element" href="/logout">Logout</a>
+    {% else %}
+        <a class="navbar-element" href="/login">Login</a>
+    {% endif %}
 </nav>

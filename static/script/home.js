@@ -35,6 +35,6 @@ function type() {
 
 document.addEventListener('DOMContentLoaded', () => {
     if (textElement) {
-        setTimeout(type, 500);
+        setTimeout(type, 250);
     }
 });

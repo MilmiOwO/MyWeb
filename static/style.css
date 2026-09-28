@@ -1,13 +1,7 @@
 @font-face {
     font-family: 'Noto Sans KR';
-    src: url('/static/fonts/NotoSansKR-VariableFont_wght.ttf') format('trutype');
+    src: url('/static/fonts/NotoSansKR-VariableFont_wght.ttf') format('truetype');
     font-weight: 100 900;
-}
-
-@media (max-width: 480px) {
-  html {
-    font-size: 11px;
-  }
 }
 
 *, *::before, *::after {
@@ -19,15 +13,7 @@ body {
     color: rgb(239, 239, 239);
     font-family: 'Noto Sans KR', sans-serif;
     margin: 0;
-}
-
-a {
-    text-decoration: none;
-    color: rgb(239, 239, 239);
-}
-
-p {
-    margin: 0;
+    min-width: min-content;
 }
 
 input {
@@ -39,6 +25,9 @@ input {
     border: 0.125rem solid rgb(239, 239, 239);
     border-radius: 0.5rem;
     padding: 1rem;
+    @media (max-width: 480px) {
+
+    }
 }
 
 input:hover {
@@ -64,7 +53,12 @@ button:hover {
     height: 5rem;
     padding: 0.5rem;
     border-bottom: 0.125rem solid rgb(239, 239, 239);
+    white-space: nowrap;
+    @media (max-width: 480px) {
+        height: 4rem;
+    }
 }
+
 
 .navbar-title {
     border-radius: 0.5rem;
@@ -73,6 +67,12 @@ button:hover {
     font-size: 2rem;
     margin: auto 0.5rem;
     padding: 0.5rem 1rem;
+    text-decoration: none;
+    color: rgb(239, 239, 239);
+    @media (max-width: 480px) {
+        padding: 0.25rem 0.5rem;
+        font-size: 1.8rem;
+    }
 }
 
 .navbar-title:hover {
@@ -85,6 +85,12 @@ button:hover {
     border-radius: 0.5rem;
     margin: auto 0.25rem;
     padding: 0.5rem 1rem;
+    text-decoration: none;
+    color: rgb(239, 239, 239);
+    @media (max-width: 480px) {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.9rem;
+    }
 }
 
 .navbar-element:hover {
@@ -98,13 +104,25 @@ button:hover {
 .main {
     flex: 1;
     padding: 3rem;
-    height: calc(100vh - 8rem);
+    height: calc(100dvh - 8rem);
     border-bottom: 0.125rem solid rgb(239, 239, 239);
+    @media (max-width: 480px) {
+        padding: 0.5rem 1.5rem;
+        height: calc(100dvh - 6rem);
+    }
+}
+
+.flex {
+    display: flex;
+    align-items: center;
 }
 
 .greeting-message {
     font-weight: 700;
     font-size: 4rem;
+    @media (max-width: 480px) {
+        font-size: 2.5rem;
+    }
 }
 
 .cursor {
@@ -114,21 +132,75 @@ button:hover {
 }
 
 @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
 }
 
 .text {
     font-weight: 500;
-    font-size: 1.5rem;
+    font-size: 2rem;
 }
 
-.text-fadeUp {
+.fade-up {
     font-weight: 500;
     font-size: 1.5rem;
     opacity: 0;
-    transform: translateY(3rem);
-    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 0.12s forwards;
+    transform: translateY(2rem);
+    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 0.25s forwards;
+}
+
+.about-me {
+    word-break: keep-all;
+    font-weight: 500;
+    font-size: 1.5rem;
+    opacity: 0;
+    transform: translateY(2rem);
+    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 0.5s forwards;
+    @media (max-width: 480px) {
+        font-size: 1rem;
+    }
+}
+
+.contact {
+    color: rgb(127, 127, 127);
+    font-weight: 300;
+    font-size: 1rem;
+    margin: 2rem 1rem;
+    @media (max-width: 480px) {
+        margin: 1.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+}
+
+.contact-detail-1 {
+    opacity: 0;
+    transform: translateY(2rem);
+    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 1s forwards;
+}
+
+.contact-detail-2 {
+    opacity: 0;
+    transform: translateY(2rem);
+    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 1.25s forwards;
+}
+
+.contact-detail-3 {
+    opacity: 0;
+    transform: translateY(2rem);
+    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 1.5s forwards;
+}
+
+.icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.contact-linkedin {
+    color: rgb(239, 239, 239);
+    font-weight: 500;
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 0.8s cubic-bezier(0.125, 0.25, 0.5, 1) 2s forwards;
 }
 
 @keyframes fadeUp {
@@ -146,45 +218,74 @@ button:hover {
     display: inline-block;
 }
 
-.error {
+.login-error {
     text-align: center;
     font-size: 1rem;
     color: red;
 }
 
+.error {
+    flex: 1;
+    padding: 3rem;
+    height: calc(100vh - 8rem);
+    border-bottom: 0.125rem solid rgb(239, 239, 239);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
 .error-code {
-    margin-top: 4rem;
-    text-align: center;
     font-size: 8rem;
-    font-weight: 500;
+    font-weight: 700;
 }
 
 .error-message {
-    text-align: center;
     font-size: 3rem;
-    font-weight: 300;
+    font-weight: 500;
+}
+
+.redirector-box {
+    border: 0.125rem solid rgb(239, 239, 239);
+    border-radius: 0.5rem;
+    width: 48rem;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    @media (max-width: 480px) {
+        width: 32rem;
+    }
+}
+
+.redirector-title {
+    text-align: left;
+    margin: 2rem
 }
 
 .login-form {
     border: 0.125rem solid rgb(239, 239, 239);
     border-radius: 0.5rem;
-    width: 32rem;
+    width: 24rem;
     margin: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
+    @media (max-width: 480px) {
+        width: 16rem;
+    }
 }
 
-.login-form__title {
+.login-title {
     text-align: center;
     margin: 2rem
 }
 
-.login-form__password-box {
+.login-password {
     margin: 0.5rem
 }
 
-.login-form__login-button {
+.login-button {
     margin: 3rem 0 2rem;
 }
 
@@ -199,6 +300,7 @@ button:hover {
 .bin-sidebar {
     width: 18rem;
     min-width: 16rem;
+    min-height: 0;
     border-right: 0.125rem solid rgb(239, 239, 239);
     display: flex;
     flex-direction: column;
@@ -219,6 +321,8 @@ button:hover {
 }
 
 input[type="checkbox"] {
+    border: 0.125rem solid rgb(239, 239, 239);
+    color: rgb(15, 15, 15);
     accent-color: rgb(47, 47, 47);
     width: 1rem;
     height: 1rem;
@@ -244,13 +348,63 @@ input[type="checkbox"] {
     background-color: rgb(47, 47, 47);
 }
 
+.request-name {
+    color: rgb(239, 239, 239);
+}
+
+.request-name.read {
+    color: rgb(127, 127, 127);
+}
+
 .bin-content {
     flex: 1;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     justify-content: center;
     align-items: flex-start;
     overflow-y: auto;
     padding: 2rem;
+}
+
+.detail-container {
+    width: 100%;
+    min-width: 0;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+}
+
+.detail-table {
+    width: 100%;
+    table-layout: auto;
+    overflow-wrap: anywhere;
+    border: 0.125rem solid rgb(239, 239, 239);
+    border-radius: 0.5rem;
+    padding: 0.25rem;
+}
+
+.detail-table th,
+.detail-table td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    padding: 0.25rem 0;
+}
+
+.detail-body-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.detail-body-pre,
+.detail-body-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .content-placeholder {
@@ -322,10 +476,16 @@ input[type="checkbox"] {
     display: flex;
     align-items: center;
     justify-content: center;
+    @media (max-width: 480px) {
+        height: 2rem;
+    }
 }
 
 .copyright-text {
     color: rgb(127, 127, 127);
+    @media (max-width: 480px) {
+        font-size: 0.75rem;
+    }
 }
 
 .writeup-item {
