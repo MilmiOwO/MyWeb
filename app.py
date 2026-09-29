@@ -3,7 +3,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from flask import Flask, request, Response, session, render_template, url_for, jsonify, abort
 from dotenv import load_dotenv
-import datetime
+from datetime import datetime
 import queue
 import uuid
 import os
@@ -24,6 +24,17 @@ port = 4000
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 UPLOAD_DIR = os.path.join(DATA_DIR, 'uploads')
 DB_PATH = os.path.join(DATA_DIR, 'writeups.db')
+
+start_time = datetime.now()
+request_count = 0
+redirect_url = "http://exaple.com"
+
+@app.before_request
+def count_requests():
+    if request.path.startswith("/static"):
+        return
+    global request_count
+    request_count += 1
 
 def admin_required(f):
     @wraps(f)
@@ -69,6 +80,10 @@ def error_500(error):
 def index():
     return render_template('index.html')
 
+@app.route('/status', methods=['GET'])
+def status():
+    return render_template('status.html', request_count = request_count)
+
 @app.route('/requestbin')
 @admin_required
 def requestbin():
@@ -84,7 +99,7 @@ def catch_request(subpath=None):
 
     req_data = {
         "id": str(uuid.uuid4())[:8],
-        "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "method": request.method,
         "path": request.path,
         "args": dict(request.args),
@@ -117,7 +132,7 @@ def delete_requests():
     requests_store = [req for req in requests_store if req['id'] not in ids_to_delete]
     return jsonify({
         "status": "success",
-        "message": f"{len(ids_to_delete)} requests deleted from server"
+        "message": f"{len(ids_to_delete)} requests has been deleted."
     })
 
 @app.route('/api/stream')
@@ -130,9 +145,15 @@ def stream():
             yield q.get()
     return Response(event_stream(), mimetype="text/event-stream")
 
-@app.route('/redirector', methods=['GET'])
+@app.route('/api/uptime')
+def uptime():
+    return jsonify({"uptime": (datetime.now() - start_time).total_seconds()})
+
+@app.route('/redirector', methods=['GET', 'POST'])
 @admin_required
 def redirector():
+    if request.method == 'POST':
+        redirect_url = request.form.get('url')
     return render_template('redirector.html')
 
 @app.route('/about', methods=['GET'])

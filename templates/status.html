@@ -4,14 +4,26 @@
     <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Milmi</title>
     <script src="{{ url_for('static', filename='script/common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='script/status.js') }}" defer></script>
     <link rel="icon" href="static/images/favicon.png" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     {% include "partials/redirect.html" %}
 </head>
 <body>
     {% include "partials/navbar.html" %}
-    <div class="main">
-        <div class="writeup-item"></div>
+    <div class="main flex">
+        <div class="status-box">
+            <h1 class="status-title">Uptime</h1>
+            <div class="status-detail">
+                <p class="uptime" id="uptime"></p>
+            </div>
+        </div>
+        <div class="status-box">
+            <h1 class="status-title">Requests</h1>
+            <div class="status-detail">
+                <p class="request">{{ request_count }}회</p>
+            </div>
+        </div>
     </div>
     {% include "partials/copyright.html" %}
 </body>
