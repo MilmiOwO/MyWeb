@@ -33,6 +33,20 @@ function type() {
     setTimeout(type, typeSpeed);
 }
 
+window.addEventListener('load', () => {
+    const scrollHint = document.getElementById('scroll-hint');
+    if (!scrollHint || window.scrollY !== 0) return;
+
+    const showTimeout = setTimeout(() => {
+        scrollHint.classList.add('visible');
+    }, 1000);
+
+    window.addEventListener('scroll', () => {
+        clearTimeout(showTimeout);
+        scrollHint.classList.remove('visible');
+    }, { once: true, passive: true });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     if (textElement) {
         setTimeout(type, 250);

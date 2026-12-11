@@ -1,16 +1,13 @@
 from functools import wraps
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from flask import Flask, request, Response, session, render_template, url_for, jsonify, abort
+from flask import Flask, request, Response, session, render_template, url_for, jsonify, abort, redirect
 from dotenv import load_dotenv
 from datetime import datetime
+from collections import deque
 import queue
 import uuid
 import os
-
-ph = PasswordHasher()
-requests_store = []
-announcers = []
 
 load_dotenv()
 
@@ -26,14 +23,24 @@ UPLOAD_DIR = os.path.join(DATA_DIR, 'uploads')
 DB_PATH = os.path.join(DATA_DIR, 'writeups.db')
 
 start_time = datetime.now()
+ph = PasswordHasher()
+requests_storage = []
+announcers = []
+recent_requests = deque(maxlen = 3)
 request_count = 0
-redirect_url = "http://exaple.com"
+redirect_url = 'http://exaple.com'
 
 @app.before_request
 def count_requests():
-    if request.path.startswith("/static"):
+    if request.path.startswith(('/static', '/api', '/favicon.ico')):
         return
-    global request_count
+    global request_count, recent_requests
+    recent_requests.append({
+        'id': request_count,
+        'time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'path': request.path,
+        'method': request.method,
+    })
     request_count += 1
 
 def admin_required(f):
@@ -55,25 +62,25 @@ def inject_login():
 @app.errorhandler(403)
 def error_403(error):
     return render_template(
-        "error.html",
-        error_code=403,
-        error_message="Unauthorized"
+        'error.html',
+        error_code = 403,
+        error_message = 'Unauthorized'
     ),403
 
 @app.errorhandler(404)
 def error_404(error):
     return render_template(
-        "error.html",
-        error_code=404,
-        error_message="Not Found"
+        'error.html',
+        error_code = 404,
+        error_message = 'Not Found'
     ),404
 
 @app.errorhandler(500)
 def error_500(error):
     return render_template(
-        "error.html",
-        error_code=500,
-        error_message="Internal Server Error"
+        'error.html',
+        error_code = 500,
+        error_message = 'Internal Server Error'
     ),500
 
 @app.route('/', methods=['GET'])
@@ -93,27 +100,27 @@ def requestbin():
 @app.route('/req', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 @app.route('/req/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 def catch_request(subpath=None):
-    headers_str = "\n".join([f"{k}: {v}" for k, v in request.headers.items()])
-    body_str = request.get_data(as_text=True) or ""
-    raw_http = f"{request.method} {request.path} HTTP/1.1\n{headers_str}\n\n{body_str}"
+    headers_str = '\n'.join([f'{k}: {v}' for k, v in request.headers.items()])
+    body_str = request.get_data(as_text=True) or ''
+    raw_http = f'{request.method} {request.path} HTTP/1.1\n{headers_str}\n\n{body_str}'
 
     req_data = {
-        "id": str(uuid.uuid4())[:8],
-        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "method": request.method,
-        "path": request.path,
-        "args": dict(request.args),
-        "headers": dict(request.headers),
-        "body": request.get_data(as_text=True),
-        "ip": request.remote_addr,
-        "raw_http": raw_http
+        'id': str(uuid.uuid4())[:8],
+        'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'method': request.method,
+        'path': request.path,
+        'args': dict(request.args),
+        'headers': dict(request.headers),
+        'body': request.get_data(as_text=True),
+        'ip': request.remote_addr,
+        'raw_http': raw_http
     }
-    requests_store.insert(0, req_data)
-    if len(requests_store) > 100:
-        requests_store.pop()
+    requests_storage.insert(0, req_data)
+    if len(requests_storage) > 100:
+        requests_storage.pop()
     for i in reversed(range(len(announcers))):
         try:
-            announcers[i].put("data: update\n\n")
+            announcers[i].put('data: update\n\n')
         except:
             announcers.pop(i)
     return {'status': 'good'}, 200
@@ -121,44 +128,50 @@ def catch_request(subpath=None):
 @app.route('/api/requests')
 @admin_required
 def get_requests():
-    return jsonify({"requests": requests_store})
+    return jsonify({'requests': requests_storage})
 
 @app.route('/api/requests/delete', methods=['POST'])
 @admin_required
 def delete_requests():
-    global requests_store
+    global requests_storage
     data = request.get_json()
-    ids_to_delete = data.get('ids', [])
-    requests_store = [req for req in requests_store if req['id'] not in ids_to_delete]
+    ids = data.get('ids', [])
+    requests_storage = [req for req in requests_storage if req['id'] not in ids]
     return jsonify({
-        "status": "success",
-        "message": f"{len(ids_to_delete)} requests has been deleted."
+        'status': 'success',
+        'message': f'{len(ids)} requests has been deleted.'
     })
 
 @app.route('/api/stream')
 @admin_required
-def stream():
+def api_stream():
     q = queue.Queue()
     announcers.append(q)
     def event_stream():
         while True:
             yield q.get()
-    return Response(event_stream(), mimetype="text/event-stream")
+    return Response(event_stream(), mimetype = 'text/event-stream')
 
-@app.route('/api/uptime')
-def uptime():
-    return jsonify({"uptime": (datetime.now() - start_time).total_seconds()})
+@app.route('/api/status')
+def api_status():
+    return jsonify({
+        'uptime': (datetime.now() - start_time).total_seconds(),
+        'request_count': request_count,
+        'requests': list(recent_requests)
+    })
 
 @app.route('/redirector', methods=['GET', 'POST'])
 @admin_required
 def redirector():
+    global redirect_url
     if request.method == 'POST':
         redirect_url = request.form.get('url')
     return render_template('redirector.html')
 
-@app.route('/about', methods=['GET'])
-def about():
-    return render_template('about.html')
+@app.route('/redirect', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+def handle_redirect():
+    return redirect(redirect_url, code=307)
+
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
