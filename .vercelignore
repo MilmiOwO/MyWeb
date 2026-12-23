@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv/
+.idea/
+.git/
+**/__pycache__/
+*.pyc
+data/
+nginx/
+Dockerfile
+docker-compose.yml
+gunicorn.conf.py
