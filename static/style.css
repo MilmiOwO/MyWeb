@@ -1,6 +1,7 @@
 @font-face {
     font-family: 'Noto Sans KR';
-    src: url('/static/fonts/NotoSansKR-VariableFont_wght.ttf') format('truetype');
+    src: url('/static/fonts/NotoSansKR-core.woff2') format('woff2');
+    font-display: swap;
     font-weight: 100 900;
 }
 

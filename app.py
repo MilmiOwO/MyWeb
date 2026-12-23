@@ -91,7 +91,14 @@ def index():
 
 @app.route('/status', methods=['GET'])
 def status():
-    return render_template('status.html', request_count = request_count)
+    uptime = int((datetime.now() - start_time).total_seconds())
+    days, remaining = divmod(uptime, 86400)
+    hours, remaining = divmod(remaining, 3600)
+    minutes, seconds = divmod(remaining, 60)
+    parts = [(days, '일'), (hours, '시간'), (minutes, '분'), (seconds, '초')]
+    uptime_text = ' '.join(f'{value}{unit}' for value, unit in parts if value) or '0초'
+    return render_template('status.html', request_count=request_count,
+                           uptime=uptime, uptime_text=uptime_text)
 
 @app.route('/requestbin')
 @admin_required
