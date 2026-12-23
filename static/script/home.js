@@ -51,4 +51,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (textElement) {
         setTimeout(type, 250);
     }
+
+    const heading = document.querySelector('.aboutme-subheading');
+    if (!heading || !('IntersectionObserver' in window)) return;
+
+    heading.classList.add('pending');
+    const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+
+        heading.classList.replace('pending', 'visible');
+        observer.disconnect();
+    });
+    observer.observe(heading);
 });

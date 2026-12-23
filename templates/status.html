@@ -11,21 +11,19 @@
 </head>
 <body>
     {% include "partials/navbar.html" %}
-    <div class="main flex">
-        <div class="status-box">
-            <h1 class="status-title">Uptime</h1>
-            <div class="status-detail">
-                <p class="uptime" id="uptime"></p>
+    <main class="main status">
+        <dl class="status-list">
+            <h1 class="status-title">Status</h1>
+            <div>
+                <dt>Uptime</dt>
+                <dd id="uptime">—</dd>
             </div>
-        </div>
-        <div class="status-box">
-            <h1 class="status-title">Requests</h1>
-            <div class="status-detail">
-                <p class="requests-count" id="count">{{ request_count }}회</p>
-                <div class="recent-requests" id="recent"></div>
+            <div>
+                <dt>Requests</dt>
+                <dd id="count">{{ request_count }}회</dd>
             </div>
-        </div>
-    </div>
+        </dl>
+    </main>
     {% include "partials/copyright.html" %}
 </body>
 </html>

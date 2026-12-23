@@ -8,6 +8,8 @@ from collections import deque
 import queue
 import uuid
 import os
+import tempfile
+from pathlib import Path
 
 load_dotenv()
 
@@ -160,17 +162,35 @@ def api_status():
         'requests': list(recent_requests)
     })
 
+def current_redirect_url():
+    # Gunicorn workers share a temporary directory for the server's lifetime.
+    if directory := os.getenv('REDIRECT_STATE_DIR'):
+        try:
+            return (Path(directory) / 'url').read_text(encoding='utf-8')
+        except FileNotFoundError:
+            pass
+    return redirect_url
+
+
 @app.route('/redirector', methods=['GET', 'POST'])
 @admin_required
 def redirector():
     global redirect_url
     if request.method == 'POST':
-        redirect_url = request.form.get('url')
-    return render_template('redirector.html')
+        url = request.form.get('url', '').strip()
+        if url and '\r' not in url and '\n' not in url:
+            if not url.lower().startswith(('http://', 'https://')):
+                url = 'https://' + url
+            if directory := os.getenv('REDIRECT_STATE_DIR'):
+                with tempfile.NamedTemporaryFile('w', dir=directory, encoding='utf-8', delete=False) as state:
+                    state.write(url)
+                os.replace(state.name, Path(directory) / 'url')
+            redirect_url = url
+    return render_template('redirector.html', currentUrl=current_redirect_url())
 
 @app.route('/redirect', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 def handle_redirect():
-    return redirect(redirect_url, code=307)
+    return redirect(current_redirect_url(), code=307)
 
 
 @app.route('/login', methods=['GET', 'POST'])

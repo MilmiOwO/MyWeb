@@ -13,6 +13,21 @@
     <div class="main flex">
         <div class="redirector-box">
             <h1 class="redirector-title">Redirect</h1>
+            {% if currentUrl %}
+                <a class="current-url" href="{{ url_for('handle_redirect') }}">
+                    <span class="redirector-source">{{ url_for('handle_redirect') }}</span>
+                    <span class="redirector-arrow">⇒</span>
+                    <span class="redirector-destination">{{ currentUrl }}</span>
+                </a>
+                <script>
+                    const source = document.querySelector('.redirector-source');
+                    source.textContent = new URL(source.parentElement.getAttribute('href'), location.href).href;
+                </script>
+            {% endif %}
+            <form class="redirector-form" method="post" action="{{ url_for('redirector') }}">
+                <input class="redirector-url" type="text" inputmode="url" name="url" placeholder="URL" aria-label="Destination URL" required pattern=".*\S.*">
+                <button class="redirector-submit" type="submit">Submit</button>
+            </form>
         </div>
     </div>
     {% include "partials/copyright.html" %}

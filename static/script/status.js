@@ -10,7 +10,12 @@ async function startUptimeTracker(initUptime) {
             const hours = Math.floor((currentUptime % 86400) / 3600);
             const minutes = Math.floor((currentUptime % 3600) / 60);
             const seconds = Math.floor(currentUptime % 60);
-            displayElement.innerText = `${days}일 ${hours}시간 ${minutes}분 ${seconds}초`;
+            displayElement.innerText = [
+                days && `${days}일`,
+                hours && `${hours}시간`,
+                minutes && `${minutes}분`,
+                seconds && `${seconds}초`
+            ].filter(Boolean).join(' ') || '0초';
 
             requestAnimationFrame(updateUptime);
         }

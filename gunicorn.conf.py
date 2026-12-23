@@ -1,3 +1,12 @@
+import os
+import tempfile
+
+
+def on_starting(server):
+    server.redirect_dir = tempfile.TemporaryDirectory()
+    os.environ['REDIRECT_STATE_DIR'] = server.redirect_dir.name
+
+
 bind = "0.0.0.0:5000"
 workers = 2
 threads = 2

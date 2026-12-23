@@ -31,7 +31,7 @@ async function loadRequests() {
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
-            checkbox.className = 'request-checkbox';
+            checkbox.className = 'bin-checkbox request-checkbox';
             checkbox.value = req.id;
             checkbox.onclick = (e) => e.stopPropagation();
             if (isSelectAllActive) {
@@ -67,6 +67,10 @@ async function loadRequests() {
     }
 }
 
+function escapeText(value) {
+    return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
 function showRequestDetails(req) {
     const detailContainer = document.getElementById('requestDetail');
     if (!detailContainer) return;
@@ -76,7 +80,7 @@ function showRequestDetails(req) {
         let html = '<table class="detail-table">';
         for (const [key, value] of Object.entries(obj)) {
             const displayValue = typeof value === 'object' ? JSON.stringify(value) : value;
-            html += `<tr><th>${key}</th><td>${displayValue}</td></tr>`;
+            html += `<tr><th>${escapeText(key)}</th><td>${escapeText(displayValue)}</td></tr>`;
         }
         html += '</table>';
         return html;
@@ -86,9 +90,9 @@ function showRequestDetails(req) {
     if (req.body) {
         try {
             const parsedBody = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-            bodyHTML = `<pre class="detail-body-pre">${JSON.stringify(parsedBody, null, 2)}</pre>`;
+            bodyHTML = `<pre class="detail-body-pre">${escapeText(JSON.stringify(parsedBody, null, 2))}</pre>`;
         } catch (e) {
-            bodyHTML = `<div class="detail-body-text">${req.body}</div>`;
+            bodyHTML = `<div class="detail-body-text">${escapeText(req.body)}</div>`;
         }
     }
 
@@ -96,12 +100,12 @@ function showRequestDetails(req) {
 
     detailContainer.innerHTML = `
         <div class="detail-container">
-            <h2 class="detail-title">${req.method} ${req.path || '/q'}</h2>
+            <h2 class="detail-title">${escapeText(req.method)} ${escapeText(req.path || '/q')}</h2>
             <div class="detail-meta">
-                <span><strong>ID:</strong> ${req.id}</span>
-                <span><strong>Time:</strong> ${req.timestamp}</span>
-                <span><strong>IP:</strong> ${req.ip}</span>
-                <button onclick="copyRawHttp(\`${btoa(unescape(encodeURIComponent(req.raw_http)))} \`)" class="copy-btn">
+                <span><strong>ID:</strong> ${escapeText(req.id)}</span>
+                <span><strong>Time:</strong> ${escapeText(req.timestamp)}</span>
+                <span><strong>IP:</strong> ${escapeText(req.ip)}</span>
+                <button onclick="copyRawHttp(\`${btoa(unescape(encodeURIComponent(req.raw_http)))} \`)" class="btn-action">
                     Copy Raw HTTP
                 </button>
             </div>
